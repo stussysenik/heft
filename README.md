@@ -27,6 +27,14 @@ PROJECTS                        │ BREAKDEX-FLUTTER
                                 │ RELATIONS  shared signature, rarest first
                                 │  ▸ 59% breakdex-mvp          drift fsrs riverpod
                                 │    35% clojure-breakdex       drift go_router
+                                │
+                                │ PROFILE
+                                │   shape
+                                │     len:0-9          118  ███████░░░░░░░░ 42.1%
+                                │
+                                │ KEYWORDS concept sheets, deterministic profile matches
+                                │   guard-clauses      [better]
+                                │     Frequency of early returns. A high count means...
 ────────────────────────────────────────────────────────────────────────────────────
  ↑↓ move  ·  / filter  ·  ⇥ pane  ·  ⏎ compare  ·  r rescan  ·  q quit
 ```
@@ -48,6 +56,21 @@ arithmetic:
 A pair needs at least 3 shared tokens to count as related. Two projects whose
 only common ground is one token score 1.0 under any Jaccard variant —
 mathematically correct, completely uninformative.
+
+## Lenses and keyword sheets
+
+When Go source profiles are present, heft renders `PROFILE` and `KEYWORDS`
+blocks in the detail pane. Lenses count syntax as discrete tokens such as
+`shape:depth:4+`, `control:early return`, and `idiom:defer`. Keyword sheets map
+those tokens to designer-facing concepts like `guard-clauses`,
+`deep-nesting`, and `type-escapes`.
+
+There is still no model or inference engine. A keyword sheet matches only when
+its profile key appears in the scanned source. Direction labels (`better`,
+`worse`, `neutral`) are readings, not verdicts.
+
+Use `tab` to move focus from projects to relations and keyword sheets when they
+exist; `j/k` or arrow keys move through the focused pane.
 
 ## What counts as a line
 

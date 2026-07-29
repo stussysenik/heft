@@ -145,6 +145,28 @@ the one that carries the most weight — "this file against every other Dart fil
 you have written" is a sharper and more useful question than "this file against
 all code," and the language-cohort baseline is what makes idiom lenses legible.
 
+## 5.1 Keyword sheets
+
+Keyword sheets are the semantic layer above profiles:
+
+```
+Profiles + Registry → []MatchResult
+```
+
+They do not parse source and they do not infer intent. A sheet is a static
+mapping from profile keys to a concept name, designer vocabulary, a reading, a
+Direction, and optional references. Matching is deterministic set arithmetic:
+`shape:depth:4+` either appears in the profile or it does not.
+
+The v1 registry lives in `internal/keyword` and covers the existing lens
+alphabets: shape, control, and Go idiom. The TUI renders matching sheets in the
+detail pane after `PROFILE`; `tab` focuses the keyword pane when matches exist,
+and `j/k` moves through the selected concept sheet. The expanded sheet shows
+the concept, direction, reading, vocabulary, and concrete evidence counts.
+
+Direction remains contextual, not a verdict. A `Worse` keyword is a reading
+relative to the code's intended use, not a linter failure.
+
 ## 6. Unit of interest — decision
 
 **The unit is the package (directory), with the file as the leaf you can fall

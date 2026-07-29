@@ -1,0 +1,48 @@
+schema: spec-driven
+
+context: |
+  heft — a code literacy tool: an atlas of the projects on your disk. How big
+  they are, what they are written in, and how they relate to each other.
+
+  SOURCE OF TRUTH: Read CLAUDE.md before authoring any artifact — it holds the
+  canon, stack, session types, gates, and non-goals. GEMINI.md is the
+  Artisan-MTS agent mandate (separate, never symlinked). DOCS/FACTORY.md is the
+  operating manual. DOCS/design/LENSES.md holds the lens system design spec.
+
+  Tech stack:
+  - Language: **Go** (single language, no third). Go 1.26+.
+  - TUI framework: **Bubble Tea** (charmbracelet/bubbletea)
+  - Styling: **Lip Gloss** (charmbracelet/lipgloss)
+  - AST parsing: **go/ast** (stdlib) — tree-sitter planned for multi-grammar
+  - Test style: Render frames at fixed sizes, assert on output
+  - Build: `go build -o ~/.local/bin/heft .`
+  - Cache: `$XDG_CACHE_HOME/heft/<hash>.json`
+
+  Product doctrine:
+  - Set arithmetic over tokens: the unfair advantage is that heft owns the
+    corpus. Every lens reads against the baseline of every project on the disk.
+    No model, no inference, no embeddings.
+  - Three views: Atlas (what is on this disk) → Lenses (how was it written) →
+    Keyword Sheets (what does it mean). Each layer builds on the last.
+  - Code for designers: a vocabulary to discuss code structure with engineers.
+  - Direction, not verdict: heft reports; linters judge.
+
+  Workflow: CLAUDE.md-as-law, three session types (Scholar/Teacher/Student),
+  status.sh/verify.sh instruments, tasks/state.json machine state.
+
+  Managed by: @fission-ai/openspec (v1.4.1 at ~/.npm-global/bin/openspec)
+
+rules:
+  proposal:
+    - Keep proposals under 500 words
+    - Always include a "Non-goals" section
+    - Include Footprint estimate (file/LOC current → target)
+    - Cite READINGS for non-obvious claims
+    - Validate with `openspec validate <id> --strict`
+  tasks:
+    - Break tasks into chunks of max 2 hours
+    - Each task must be independently verifiable
+    - Phases must declare dependencies explicitly
+  design:
+    - Present at least two implementation paths when trade-offs exist
+    - Reference existing lens patterns from internal/lens/

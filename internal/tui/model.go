@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
+	"heft/internal/keyword"
 	"heft/internal/relate"
 	"heft/internal/scan"
 )
@@ -17,6 +18,7 @@ type pane int
 const (
 	paneList pane = iota
 	paneRelations
+	paneKeywords
 )
 
 // Model is the whole atlas UI. Its fields are derived state recomputed from
@@ -31,6 +33,8 @@ type Model struct {
 	cursor    int   // index into order
 	neighbors []relate.Neighbor
 	nCursor   int
+	keywords  []keyword.MatchResult
+	kCursor   int
 
 	focus       pane
 	compareWith int // index into projects, or -1
@@ -92,8 +96,10 @@ func (m *Model) resync() {
 	}
 
 	m.neighbors = nil
+	m.keywords = nil
 	if idx, ok := m.current(); ok {
 		m.neighbors = m.atlas.Neighbors(idx, 12)
+		m.keywords = keyword.Match(m.projects[idx].Profiles, nil)
 	}
 	if m.nCursor >= len(m.neighbors) {
 		m.nCursor = len(m.neighbors) - 1
@@ -101,7 +107,13 @@ func (m *Model) resync() {
 	if m.nCursor < 0 {
 		m.nCursor = 0
 	}
-	if len(m.neighbors) == 0 {
+	if m.kCursor >= len(m.keywords) {
+		m.kCursor = len(m.keywords) - 1
+	}
+	if m.kCursor < 0 {
+		m.kCursor = 0
+	}
+	if !m.canFocus(m.focus) {
 		m.focus = paneList
 	}
 }
@@ -187,9 +199,7 @@ func (m Model) updateBrowse(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case "tab":
-		if len(m.neighbors) > 0 {
-			m.focus = 1 - m.focus
-		}
+		m.focus = m.nextPane()
 		return m, nil
 
 	case "j", "down":
@@ -234,6 +244,10 @@ func (m *Model) move(delta int) {
 		m.nCursor = clamp(m.nCursor+delta, 0, len(m.neighbors)-1)
 		return
 	}
+	if m.focus == paneKeywords {
+		m.kCursor = clamp(m.kCursor+delta, 0, len(m.keywords)-1)
+		return
+	}
 	m.set(m.cursor + delta)
 }
 
@@ -242,10 +256,42 @@ func (m *Model) set(pos int) {
 		m.nCursor = clamp(pos, 0, len(m.neighbors)-1)
 		return
 	}
+	if m.focus == paneKeywords {
+		m.kCursor = clamp(pos, 0, len(m.keywords)-1)
+		return
+	}
 	m.cursor = clamp(pos, 0, len(m.order)-1)
 	m.nCursor = 0
+	m.kCursor = 0
 	m.compareWith = -1
 	m.resync()
+}
+
+func (m Model) canFocus(p pane) bool {
+	switch p {
+	case paneRelations:
+		return len(m.neighbors) > 0
+	case paneKeywords:
+		return len(m.keywords) > 0
+	default:
+		return true
+	}
+}
+
+func (m Model) nextPane() pane {
+	order := []pane{paneList, paneRelations, paneKeywords}
+	for i, p := range order {
+		if p != m.focus {
+			continue
+		}
+		for step := 1; step < len(order); step++ {
+			next := order[(i+step)%len(order)]
+			if m.canFocus(next) {
+				return next
+			}
+		}
+	}
+	return paneList
 }
 
 func rescan(root string) tea.Cmd {

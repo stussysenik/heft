@@ -7,12 +7,17 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"heft/internal/lens"
 	"heft/internal/scan"
 )
 
 func fixture() []scan.Project {
+	return fixtureWithProfiles(false)
+}
+
+func fixtureWithProfiles(addProfiles bool) []scan.Project {
 	mk := func(name, primary string, code int, deps ...string) scan.Project {
-		return scan.Project{
+		p := scan.Project{
 			Name:      name,
 			Path:      "/Users/dev/Desktop/" + name,
 			Langs:     map[string]scan.Counts{primary: {Files: 40, Code: code}, "CSS": {Files: 3, Code: code / 10}},
@@ -24,6 +29,14 @@ func fixture() []scan.Project {
 			Deps:      deps,
 			Modified:  time.Now().Add(-3 * time.Hour),
 		}
+		if addProfiles {
+			p.Profiles = lens.Profiles{
+				"idiom":   {"err != nil": 5, "defer": 2, "goroutine": 3},
+				"control": {"early return": 4, "if": 10},
+				"shape":   {"len:0–9": 8, "depth:4+": 1},
+			}
+		}
+		return p
 	}
 	return []scan.Project{
 		mk("breakdex-flutter", "Dart", 123716, "riverpod", "drift", "fsrs", "go_router"),
@@ -158,6 +171,49 @@ func TestGutterIsStraight(t *testing.T) {
 		if c != columns[0] {
 			t.Errorf("gutter jumps from column %d to %d on row %d", columns[0], c, i)
 		}
+	}
+}
+
+func TestKeywordSheetAppearsWhenProfilesPresent(t *testing.T) {
+	m := New("/root", fixtureWithProfiles(true), time.Now())
+	var tm tea.Model = m
+	tm, _ = tm.Update(tea.WindowSizeMsg{Width: 100, Height: 55})
+	out := tm.View()
+
+	for _, want := range []string{"KEYWORDS", "concurrency", "error-handling", "guard-clauses", "simple-functions"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("keyword view is missing %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestTabCyclesToKeywordPaneWhenProfilesPresent(t *testing.T) {
+	var tm tea.Model = New("/root", fixtureWithProfiles(true), time.Now())
+	tm, _ = tm.Update(tea.WindowSizeMsg{Width: 100, Height: 55})
+	tm, _ = tm.Update(tea.KeyMsg{Type: tea.KeyTab})
+	tm, _ = tm.Update(tea.KeyMsg{Type: tea.KeyTab})
+
+	m := tm.(Model)
+	if m.focus != paneKeywords {
+		t.Fatalf("focus = %v, want paneKeywords", m.focus)
+	}
+
+	before := m.kCursor
+	tm, _ = tm.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("j")})
+	m = tm.(Model)
+	if m.kCursor != before+1 {
+		t.Fatalf("keyword cursor = %d, want %d", m.kCursor, before+1)
+	}
+	if !strings.Contains(tm.View(), "▸") {
+		t.Errorf("focused keyword pane did not render selected marker:\n%s", tm.View())
+	}
+}
+
+func TestKeywordSheetHiddenWhenNoProfiles(t *testing.T) {
+	out := render(t, New("/root", fixture(), time.Now()))
+
+	if strings.Contains(out, "KEYWORDS") {
+		t.Errorf("KEYWORDS header appeared on project without profiles:\n%s", out)
 	}
 }
 

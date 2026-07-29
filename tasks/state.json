@@ -1,0 +1,29 @@
+{
+  "wave": 1,
+  "change": "add-keyword-sheets",
+  "task": "STUDENT session 2026-07-29. add-keyword-sheets implemented through Phase 4: keyword model integration, TUI keyword pane, docs, contribution process, full verify green.",
+  "gates": {
+    "verify_vet": "passed — go vet clean",
+    "verify_build": "passed — go build clean",
+    "verify_quick": "passed — --quick gate green",
+    "verify_test": "passed — go test clean",
+    "openspec_validate": "passed — add-keyword-sheets strict valid",
+    "semgrep": "passed — semgrep --config=auto over touched Go surfaces found 0 findings"
+  },
+  "blocked": false,
+  "next": [],
+  "parked": [
+    "DECIDE — lens corpus baseline: how does heft compute what 'unusual' means across projects? The cross-project baseline is the unfair advantage; the strategy needs to be decided before lenses are useful.",
+    "SCHOLAR — Tufte, Norman, Cooper: scholar pass on information design literature before keyword sheet readings are filled.",
+    "DEVICE — live TUI review: run `heft` on real desktop directories and confirm the layout reads well at 80x24."
+  ],
+  "archived": [],
+  "carry": [
+    "openspec binary is at ~/.npm-global/bin/openspec (v1.4.1), NOT npx. Use `openspec validate <id> --strict`.",
+    "Go 1.26+, Bubble Tea, Lip Gloss. go/ast for parsing. No model/inference/embeddings.",
+    "verify.sh runs go vet, go build, go test. --quick skips tests. Per-subsystem gates live beside their subsystem.",
+    "Change id format: verb-led, hyphenated (add-keyword-sheets, not keyword-sheets).",
+    "CLAUDE.md is the law; GEMINI.md is the Artisan-MTS agent mandate — they are separate, never symlinked."
+  ],
+  "updated": "2026-07-29"
+}

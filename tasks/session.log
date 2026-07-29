@@ -1,0 +1,8 @@
+# heft — Session Log
+#
+# Format: ISO8601 ROLE summary, one line, appended never inserted.
+# File order is authoritative; timestamps may not be monotonic.
+
+2026-07-29T15:17+0200 TEACHER first session: doc infrastructure, vision framing, CLAUDE.md, DOCS/, status.sh, verify.sh, openspec/ with first change
+2026-07-29T15:25+0200 TEACHER correction: GEMINI.md decoupled from symlink, tasks/ directory with state.json/dispatcher.sh/timeline.sh, openspec/config.yaml enriched, status.sh/verify.sh rewritten to delegate pattern
+2026-07-29T16:41+0200 STUDENT add-keyword-sheets Phase 4 complete: TUI keyword pane integrated, docs updated, strict OpenSpec/semgrep/full verify green

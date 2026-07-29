@@ -183,6 +183,10 @@ func (m Model) viewDetail(width, height int) string {
 		b.WriteString("\n" + prof)
 	}
 
+	if kw := m.viewKeywords(width); kw != "" {
+		b.WriteString("\n" + kw)
+	}
+
 	return clip(fit(b.String(), width), height)
 }
 
@@ -326,7 +330,7 @@ func (m Model) viewProfiles(width int) string {
 			continue
 		}
 		total := prof.Total()
-		b.WriteString(sAccent.Render("  " + id) + "\n")
+		b.WriteString(sAccent.Render("  "+id) + "\n")
 
 		keys := profileKeys(prof)
 		for _, k := range keys {
@@ -342,6 +346,95 @@ func (m Model) viewProfiles(width int) string {
 				trunc(k, 14), commas(count), style.Render(bar(frac, barWidth)), pct))
 		}
 	}
+	return b.String()
+}
+
+// directionStyle returns a style for the given Direction.
+func directionStyle(d lens.Direction) lipgloss.Style {
+	switch d {
+	case lens.Better:
+		return sAccent
+	case lens.Worse:
+		return sWarm
+	default:
+		return sDim
+	}
+}
+
+// directionLabel is a compact label for the direction.
+func directionLabel(d lens.Direction) string {
+	switch d {
+	case lens.Better:
+		return "better"
+	case lens.Worse:
+		return "worse"
+	default:
+		return "neutral"
+	}
+}
+
+func (m Model) viewKeywords(width int) string {
+	if len(m.keywords) == 0 {
+		return ""
+	}
+
+	var b strings.Builder
+	head := sHead.Render("KEYWORDS")
+	if m.focus == paneKeywords {
+		head = sSel.Render(" KEYWORDS ")
+	}
+	b.WriteString(head + sDim.Render(" concept sheets, deterministic profile matches") + "\n")
+
+	for i, r := range m.keywords {
+		if i > 0 {
+			b.WriteString("\n")
+		}
+		s := r.Sheet
+		dirStyle := directionStyle(s.Direction)
+		dirLabel := directionLabel(s.Direction)
+		selected := i == m.kCursor
+
+		badge := dirStyle.Render(fmt.Sprintf("[%s]", dirLabel))
+		marker := "  "
+		name := dirStyle.Render(pad(trunc(s.Name, 18), 18))
+		if selected && m.focus == paneKeywords {
+			marker = sAccent.Render("▸ ")
+			name = sSelDim.Render(pad(trunc(s.Name, 18), 18))
+		}
+		b.WriteString(fmt.Sprintf("%s%s %s\n", marker, name, badge))
+
+		if !selected {
+			continue
+		}
+		readingW := width - 4
+		if readingW > 8 {
+			b.WriteString("    " + sDim.Render(trunc(s.Reading, readingW-4)) + "\n")
+		}
+
+		if len(s.Vocabulary) > 0 {
+			n := min(len(s.Vocabulary), 5)
+			terms := make([]string, n)
+			for i := 0; i < n; i++ {
+				terms[i] = sFaint.Render(s.Vocabulary[i])
+			}
+			vocabW := width - 6
+			if vocabW > 4 {
+				b.WriteString("    " + trunc(strings.Join(terms, " "), vocabW) + "\n")
+			}
+		}
+		if len(r.Evidence) > 0 {
+			ev := make([]string, 0, len(r.Evidence))
+			for k, n := range r.Evidence {
+				ev = append(ev, fmt.Sprintf("%s=%d", k, n))
+			}
+			sort.Strings(ev)
+			evidenceW := width - 6
+			if evidenceW > 4 {
+				b.WriteString("    " + sFaint.Render(trunc(strings.Join(ev, " "), evidenceW)) + "\n")
+			}
+		}
+	}
+
 	return b.String()
 }
 
@@ -516,6 +609,13 @@ func dedupe(in []string) []string {
 
 func max(a, b int) int {
 	if a > b {
+		return a
+	}
+	return b
+}
+
+func min(a, b int) int {
+	if a < b {
 		return a
 	}
 	return b
